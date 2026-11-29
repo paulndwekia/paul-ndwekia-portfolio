@@ -39,6 +39,7 @@ try{
  page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  page.on("requestfailed",r=>network.push(r.url()+" :: "+(r.failure()?.errorText||"failed")));
  await page.goto(origin,{waitUntil:"domcontentloaded"});await waitReady(page);
+  if(await page.locator(".hero-portrait, .hero-monogram-card, .about-identity, .about-avatar-mark, a[href*=change-profile-photo]").count())throw new Error("Personal profile-photo area or change-photo link must remain removed.");
  const source=JSON.parse(await readFile("data/projects.json","utf8")).projects;
  if(await page.locator(".project-card").count()!==source.length||source.length!==8)throw new Error("Expected all eight preserved project cards.");
  const counts={completed:6,live:8,progress:2};
