@@ -41,11 +41,11 @@ The completed portfolio includes Kenya Financial Analytics, StandPoint, GDP Atla
 
 ## Existing automation and owner controls
 
-The GitHub Actions workflow refreshes public GitHub activity every six hours, captures the actual public project screens and handles LinkedIn publication evidence, deleted-publication withdrawals and the custom profile photo.
+The GitHub Actions workflow refreshes public GitHub activity every six hours, captures the actual public project screens and handles LinkedIn publication evidence and deleted-publication withdrawals.
 
 The LinkedIn workflow is owner-submitted. Free official integrations do not grant unrestricted access to personal LinkedIn posts, so this site does not scrape LinkedIn or ask for a LinkedIn password. A deleted LinkedIn post can be withdrawn using the issue form so it no longer supports a completed status.
 
-The profile photo can still be changed through the owner-only GitHub issue form. JPEG, PNG and WebP uploads are validated, and the GitHub avatar is retained as fallback.
+The public portfolio deliberately has no personal profile-photo area or avatar fallback. Project screenshots and project imagery remain part of the project presentation.
 
 ## Privacy and security
 
