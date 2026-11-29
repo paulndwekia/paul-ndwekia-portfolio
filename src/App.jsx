@@ -9,7 +9,6 @@ const repositories=githubData.repositories||[];
 const publications=linkedinData.evidence||[];
 const githubUrl="https://github.com/paulndwekia";
 const linkedinUrl="https://www.linkedin.com/in/kieru-ndwekia-447023409/";
-const photoIssueUrl="https://github.com/paulndwekia/paul-ndwekia-portfolio/issues/new?template=change-profile-photo.yml";
 const publicationIssueUrl="https://github.com/paulndwekia/paul-ndwekia-portfolio/issues/new?template=linkedin-project-publication.yml";
 const withdrawalIssueUrl="https://github.com/paulndwekia/paul-ndwekia-portfolio/issues/new?template=withdraw-linkedin-evidence.yml";
 const completionEvidence=new Set(publications.filter(x=>x.post_url||x.source_url).map(x=>x.project_slug));
@@ -149,8 +148,7 @@ function AboutSection(){
     <div className="about-layout">
       
       <Reveal className="about-copy" delay={0.1}>
-        <div className="about-identity"><span className="about-avatar-mark" aria-hidden="true">PN</span><div><strong>Paul Ndwekia</strong><span>Financial Engineering · JKUAT · Expected 2029</span><A href={photoIssueUrl} className="small-link">Change profile photo </A></div></div>
-        <p>I study Financial Engineering at Jomo Kenyatta University of Agriculture and Technology. Building software is one of the ways I work through what I’m learning — especially when a financial idea can become a tool someone else can use.</p>
+                <p>I study Financial Engineering at Jomo Kenyatta University of Agriculture and Technology. Building software is one of the ways I work through what I’m learning — especially when a financial idea can become a tool someone else can use.</p>
         <p>I’m particularly interested in Kenyan capital markets, fixed income, foreign exchange and quantitative research. I enjoy understanding where the data comes from, checking the assumptions and making the result easier to work with.</p>
         <p>I’ve also built products outside finance and delivered a website for a real business. Those projects have taught me as much about product decisions and finishing details as they have about code.</p>
         <p>I’d rather show what a project can actually do — and what still needs work — than pretend every module is finished.</p>
@@ -203,10 +201,6 @@ function HomePage(){
         <div className="hero-actions"><A href="#work" className="button button-primary">Explore my work <span></span></A><A href="#about" className="hero-text-link">A little about me <span></span></A></div>
         <div className="hero-foot"><span>Financial markets</span><span>Quantitative research</span><span>Software products</span></div>
       </div>
-      <figure className="hero-portrait">
-        <div className="hero-monogram-card" aria-label="Paul Ndwekia"><span className="hero-monogram-mark">PN</span><strong>PAUL NDWEKIA</strong><small>FINANCE · DATA · TECHNOLOGY</small></div>
-        <figcaption className="hero-photo-caption"><span>Paul Ndwekia</span><span>Juja · JKUAT</span></figcaption>
-      </figure>
     </div><div className="hero-bottom section-wrap"><span>FINANCE <i>×</i> DATA <i>×</i> TECHNOLOGY</span><span className="hero-bottom-note">A personal portfolio of projects and research</span></div></section>
     <FocusSection/><WorkSection/><ProgressSection/><AboutSection/><ContactSection/>
   </main><Footer/><CookieNotice/></>;
