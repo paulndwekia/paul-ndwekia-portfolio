@@ -1,6 +1,6 @@
 {
   "owner": "paulndwekia",
-  "generated_at": "2026-11-28T20:07:29.309Z",
+  "generated_at": "2026-11-29T06:05:18.255Z",
   "repositories": [
     {
       "name": "Kenya-Financial-Analytics",
@@ -8,7 +8,7 @@
       "description": "Kenyan quantitative finance and market intelligence platform powered by official Central Bank of Kenya data, covering FX, Treasury Bills, yield curves, bonds, options, portfolios and risk analytics.",
       "language": "Python",
       "stars": 0,
-      "pushed_at": "2026-11-27T23:25:15Z",
+      "pushed_at": "2026-11-28T22:07:58Z",
       "latest_commit": "chore: update CBK market data"
     },
     {
