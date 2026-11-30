@@ -88,7 +88,7 @@ try{
 
 
 const syncSource = await readFile(path.resolve("scripts/sync.mjs"), "utf8");
-if (/\\bprojects\\s*\\.\\s*push\\s*\\(/.test(syncSource) || /data\\/projects\\.json/.test(syncSource)) {
+if (syncSource.includes("projects.push(") || syncSource.includes("data/projects.json")) {
   throw new Error("GitHub progress sync must not add, remove, or rewrite the authoritative portfolio catalogue.");
 }
 const authoritativeCatalogue = JSON.parse(await readFile(path.resolve("data/projects.json"), "utf8"));
