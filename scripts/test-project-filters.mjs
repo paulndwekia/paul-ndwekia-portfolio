@@ -4,6 +4,7 @@ import path from "node:path";
 const syncWorkflow=await readFile(".github/workflows/portfolio-sync.yml","utf8");
 const validationWorkflow=await readFile(".github/workflows/portfolio-validation.yml","utf8");
 const legacyApp=await readFile("app.js","utf8");
+const legacyStyles=await readFile("src/styles.css","utf8");
 const catalogue=JSON.parse(await readFile("data/projects.json","utf8")).projects;
 const previewLine=syncWorkflow.match(/PREVIEW_PROJECT_SLUG:\s*([^\r\n]+)/)?.[1]||"";
 const previewSlugs=previewLine.split(",").map(value=>value.trim()).filter(Boolean);
@@ -11,6 +12,7 @@ if(catalogue.length!==8)throw new Error("The public portfolio catalogue must ret
 if(previewSlugs.length!==8||new Set(previewSlugs).size!==8)throw new Error("The scheduled screenshot workflow must cover all eight catalogue projects exactly once.");
 if(/Profile photo update:|register-profile-photo\.mjs|data\/profile\.json|assets\/profile\//.test(syncWorkflow+validationWorkflow))throw new Error("Retired personal profile-photo automation must stay removed.");
 if(/defaultProfileImage|renderProfile\(|profile-avatar|profile-photo-status|avatars\.githubusercontent\.com/.test(legacyApp))throw new Error("Legacy code must not restore a personal photo or GitHub avatar fallback.");
+if(/\.hero-portrait|\.hero-monogram-card|\.hero-monogram-mark|\.about-avatar-mark|\.portrait-outline|\.portrait-label|\.portrait-accent/.test(legacyStyles))throw new Error("Personal-photo and face-card placeholder styles must stay removed.");
 const modulePath=process.env.PLAYWRIGHT_MODULE||"playwright";
 const {chromium}=await import(modulePath);
 const root=path.resolve("dist");
