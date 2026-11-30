@@ -95,7 +95,7 @@
       "live_label": "Open live dashboard",
       "preview_image": "/assets/previews/gdp-research-dashboard.jpg",
       "preview_alt": "GDP Research Dashboard overview showing the emerald global GDP chart, largest economies and source freshness information",
-      "source_url": "https://github.com/paulndwekia/gdp-dashboard/tree/rebuild/gdp-analytics-dashboard",
+      "source_url": "https://github.com/paulndwekia/gdp-dashboard/tree/main",
       "display_order": 3,
       "featured": false,
       "case_study_url": "/research/#gdp-research",
