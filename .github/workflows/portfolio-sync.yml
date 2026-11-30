@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths-ignore:
       - 'assets/previews/**'
-      - 'assets/profile/**'
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
@@ -22,7 +21,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.event_name != 'issues' || (github.event.issue.user.login == 'paulndwekia' && (startsWith(github.event.issue.title, 'LinkedIn publication:') || startsWith(github.event.issue.title, 'Withdraw LinkedIn evidence:') || startsWith(github.event.issue.title, 'Profile photo update:')))
+    if: github.event_name != 'issues' || (github.event.issue.user.login == 'paulndwekia' && (startsWith(github.event.issue.title, 'LinkedIn publication:') || startsWith(github.event.issue.title, 'Withdraw LinkedIn evidence:')))
     runs-on: ubuntu-latest
     steps:
       - name: Check out portfolio
@@ -39,8 +38,7 @@ jobs:
           node --check scripts/sync.mjs
           node --check scripts/capture-previews.mjs
           node --check scripts/register-linkedin-publication.mjs
-          node --check scripts/register-profile-photo.mjs
-          node -e "for (const file of ['data/projects.json','data/linkedin-evidence.json','data/github-progress.json','data/profile.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
+          node -e "for (const file of ['data/projects.json','data/linkedin-evidence.json','data/github-progress.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
 
       - name: Register LinkedIn publication evidence
         if: github.event_name == 'issues' && (startsWith(github.event.issue.title, 'LinkedIn publication:') || startsWith(github.event.issue.title, 'Withdraw LinkedIn evidence:'))
@@ -48,11 +46,6 @@ jobs:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
         run: node scripts/register-linkedin-publication.mjs
 
-      - name: Update portfolio profile photo
-        if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'Profile photo update:')
-        env:
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-        run: node scripts/register-profile-photo.mjs
       - name: Refresh public GitHub projects and progress
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,11 +58,11 @@ jobs:
           npm install --prefix /tmp/portfolio-browser playwright
           /tmp/portfolio-browser/node_modules/.bin/playwright install --with-deps chromium
 
-      - name: Capture Kenya Financial Analytics, Kenya Investment Intelligence and GDP Research dashboard previews
+      - name: Capture all eight portfolio project previews
         if: github.event_name != 'issues'
         env:
           PLAYWRIGHT_MODULE: /tmp/portfolio-browser/node_modules/playwright/index.mjs
-          PREVIEW_PROJECT_SLUG: kenya-financial-analytics,kenya-investment-intelligence,gdp-dashboard,standpoint-financial-intelligence,fintel-kenya-financial-intelligence
+          PREVIEW_PROJECT_SLUG: kenya-financial-analytics,standpoint-financial-intelligence,gdp-dashboard,kenya-yield-curve-risk-engine,fintel-kenya-financial-intelligence,kenya-investment-intelligence,nkaulele-contractors,buzz-social-discovery
         run: node scripts/capture-previews.mjs
 
       - name: Install React portfolio dependencies
@@ -90,7 +83,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/projects.json data/github-progress.json data/linkedin-evidence.json data/profile.json assets/previews/ assets/profile/
+          git add data/projects.json data/github-progress.json data/linkedin-evidence.json assets/previews/
           if git diff --cached --quiet; then
             echo "No portfolio data changes."
           else
@@ -104,12 +97,9 @@ jobs:
         with:
           script: |
             const withdrawn = context.payload.issue.title.startsWith("Withdraw LinkedIn evidence:");
-            const profileUpdate = context.payload.issue.title.startsWith("Profile photo update:");
-            const message = profileUpdate
-              ? "The portfolio profile photo setting was updated. The change will be visible to all visitors after the production deployment. The GitHub avatar remains the fallback."
-              : withdrawn
-                ? "The LinkedIn publication evidence has been withdrawn. This project no longer qualifies as Completed on the portfolio."
-                : "The LinkedIn publication evidence was registered. This project now qualifies as Completed on the portfolio. If you supplied an original public image URL, it will appear on the project card after deployment.";
+            const message = withdrawn
+              ? "The LinkedIn publication evidence has been withdrawn. This project no longer qualifies as Completed on the portfolio."
+              : "The LinkedIn publication evidence was registered. This project now qualifies as Completed on the portfolio. If you supplied an original public image URL, it will appear on the project card after deployment.";
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,

@@ -35,7 +35,7 @@ jobs:
 
       - name: Validate data and build React application
         run: |
-          node -e "for (const file of ['data/projects.json','data/linkedin-evidence.json','data/github-progress.json','data/profile.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
+          node -e "for (const file of ['data/projects.json','data/linkedin-evidence.json','data/github-progress.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
           npm install --no-audit --no-fund
           npm run build
 

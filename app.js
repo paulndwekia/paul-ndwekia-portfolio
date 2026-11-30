@@ -2,7 +2,7 @@
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
   const owner = "paulndwekia";
-  const data = { projects: [], evidence: [], github: null, profile: null };
+  const data = { projects: [], evidence: [], github: null };
   let activeProjectFilter = "all";
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
@@ -131,22 +131,6 @@
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
-  }
-  const defaultProfileImage = "https://avatars.githubusercontent.com/u/270900506?v=4";
-  function renderProfile() {
-    const customPath = data.profile?.photo_path;
-    const photo = customPath
-      ? customPath + (customPath.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(data.profile?.updated_at || "1")
-      : defaultProfileImage;
-    $$(".profile-avatar").forEach(image => {
-      image.onerror = () => { image.onerror = null; image.src = defaultProfileImage; };
-      image.src = photo;
-      image.alt = "Paul Ndwekia profile picture";
-    });
-    const status = $("#profile-photo-status");
-    if (status) status.textContent = customPath
-      ? "Custom profile photo · GitHub remains the fallback"
-      : "GitHub photo is the default";
   }
   function buildProjectCover(project) {
     const cover = create("div", "cover-art");
@@ -443,14 +427,7 @@
       }
     });
 
-    const profilePromise = fetchJson("/data/profile.json", 1).then(profile => {
-      if (profile && typeof profile === "object") {
-        data.profile = profile;
-        renderProfile();
-      }
-    });
-
-    await Promise.all([projectsPromise,evidencePromise,githubPromise,profilePromise]);
+    await Promise.all([projectsPromise,evidencePromise,githubPromise]);
     if (data.projects.length) renderProjects();
     document.documentElement.dataset.projectCatalogueReady = "true";
   }
