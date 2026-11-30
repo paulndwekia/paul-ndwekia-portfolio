@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 
 const owner = process.env.GITHUB_OWNER || "paulndwekia";
 const token = process.env.GITHUB_TOKEN;
@@ -12,33 +12,8 @@ async function api(path) {
   if (!response.ok) throw new Error(`GitHub API ${response.status}: ${path}`);
   return response.json();
 }
-const projectsFile = "data/projects.json";
-const projectsData = JSON.parse(await readFile(projectsFile,"utf8"));
-const projects = projectsData.projects || [];
 const repos = await api(`/users/${owner}/repos?per_page=100&type=public&sort=updated`);
 const publicRepos = repos.filter(repo => !repo.fork && !repo.archived && repo.name !== "paul-ndwekia-portfolio");
-const repoByName = new Map(publicRepos.map(repo => [repo.name, repo]));
-
-// Discover new public repositories. New discoveries are always unverified/in progress.
-for (const repo of publicRepos) {
-  if (projects.some(project => project.repository === repo.name)) continue;
-  const slug = repo.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  projects.push({
-    slug,
-    name: repo.name.replace(/[-_]+/g," "),
-    repository: repo.name,
-    live_url: null,
-    description: repo.description || "A public GitHub project by Paul Ndwekia. Project details will be expanded as the work develops.",
-    category: "GitHub project",
-    stage_label: "In progress · discovered on GitHub",
-    portfolio_status: "in-progress",
-    stack: repo.language ? [repo.language] : [],
-    cover_kicker: "Public GitHub project",
-    cover_title: repo.name.replace(/[-_]+/g," ")
-  });
-}
-projectsData.projects = projects;
-await writeFile(projectsFile, JSON.stringify(projectsData,null,2)+"\n");
 
 // Only public metadata is written to the public website feed.
 const selected = publicRepos.sort((a,b) => new Date(b.pushed_at)-new Date(a.pushed_at)).slice(0,12);
@@ -63,4 +38,4 @@ const activity = await Promise.all(selected.map(async repo => {
 const payload = { owner, generated_at: new Date().toISOString(), repositories: activity };
 await writeFile("data/github-progress.json", JSON.stringify(payload,null,2)+"\n");
 
-console.log(`Synced ${activity.length} public repositories; catalogue contains ${projects.length} projects.`);
+console.log(`Synced ${activity.length} public repositories; the curated project catalogue was left unchanged.`);

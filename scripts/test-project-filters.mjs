@@ -85,3 +85,14 @@ try{
  console.log("PASS: 8 research cases, 5 research filters and 4 reports.");
  console.log("PASS: desktop, 390px and 360px layouts; mobile navigation; no browser errors.");
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+
+
+const syncSource = await readFile(path.resolve("scripts/sync.mjs"), "utf8");
+if (syncSource.includes("projects.push(") || syncSource.includes("data/projects.json")) {
+  throw new Error("GitHub progress sync must not add, remove, or rewrite the authoritative portfolio catalogue.");
+}
+const authoritativeCatalogue = JSON.parse(await readFile(path.resolve("data/projects.json"), "utf8"));
+const gdpProject = authoritativeCatalogue.projects.find((project) => project.repository === "gdp-dashboard");
+if (!gdpProject || !gdpProject.source_url?.endsWith("/tree/main")) {
+  throw new Error("GDP Atlas source link must point to the current gdp-dashboard main branch.");
+}
