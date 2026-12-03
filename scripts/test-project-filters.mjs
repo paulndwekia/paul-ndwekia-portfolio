@@ -90,7 +90,16 @@ try{
   if(actual!==expected)throw new Error("Research filter "+filter+" expected "+expected+", observed "+actual+".");
  }
  await page.locator('[data-research-filter="all"]').click();
- if(await page.locator(".report-row").count()!==4)throw new Error("Expected four research reports and technical notes.");
+ if(await page.locator(".kfa-report-showcase").count()!==1)throw new Error("Research archive must feature the Kenya Financial Analytics report suite.");
+ if(await page.locator(".kfa-output-card").count()!==3)throw new Error("Expected Excel, PowerPoint and Power BI output cards.");
+ const reportLinks=[
+  "https://kenya-financial-analytics.vercel.app/api/report",
+  "https://kenya-financial-analytics.vercel.app/api/presentation",
+  "https://kenya-financial-analytics.vercel.app/api/powerbi"
+ ];
+ for(const href of reportLinks)if(await page.locator('.kfa-output-card a[href="'+href+'"]').count()!==1)throw new Error("Missing report output link: "+href);
+ if(await page.locator('a[href="https://kenya-financial-analytics.vercel.app/"]').count()<1)throw new Error("Research showcase must link back to the original Kenya Financial Analytics website.");
+ if(await page.locator(".report-row").count()!==3)throw new Error("Expected three additional research reports and technical notes.");
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("Horizontal overflow on research page.");
  if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
  console.log("PASS: 8 project cards, all status and discipline filters, real screenshot assets.");
