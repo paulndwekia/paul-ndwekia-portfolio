@@ -100,6 +100,16 @@ try{
  for(const href of reportLinks)if(await page.locator('.kfa-output-card a[href="'+href+'"]').count()!==1)throw new Error("Missing report output link: "+href);
  if(await page.locator('a[href="https://kenya-financial-analytics.vercel.app/"]').count()<1)throw new Error("Research showcase must link back to the original Kenya Financial Analytics website.");
  if(await page.locator(".report-row").count()!==3)throw new Error("Expected three additional research reports and technical notes.");
+ await page.setViewportSize({width:686,height:1000});
+ const portraitColumns=await page.evaluate(()=>Object.fromEntries([
+  [".research-hero",".research-hero"],
+  [".research-card",".research-card"],
+  [".kfa-report-body",".kfa-report-body"],
+  [".kfa-output-grid",".kfa-output-grid"]
+ ].map(([key,selector])=>[key,getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(" ").length])));
+ if(Object.values(portraitColumns).some(columns=>columns!==1))throw new Error("Portrait research layout must remain single-column at 686px: "+JSON.stringify(portraitColumns));
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("Horizontal overflow on the 686px portrait research layout.");
+ if(await page.locator(".kfa-output-card").evaluateAll(nodes=>nodes.some(node=>node.offsetWidth>node.parentElement.clientWidth)))throw new Error("Report output cards must fit within the portrait viewport.");
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("Horizontal overflow on research page.");
  if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
  console.log("PASS: 8 project cards, all status and discipline filters, real screenshot assets.");
