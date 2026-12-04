@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Check out portfolio
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -88,7 +90,23 @@ jobs:
             echo "No portfolio data changes."
           else
             git commit -m "chore: refresh portfolio progress and publication evidence"
-            git push
+            # A concurrent reviewed merge can advance main while screenshots are being captured.
+            # Rebase this generated-data commit on the latest main; never force-push or discard data.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "::error::Portfolio data commit conflicts with the latest main; manual review is required."
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt ${attempt}/3 was rejected because main advanced; retrying."
+              sleep $((attempt * 5))
+            done
+            echo "::error::Could not publish portfolio data after three safe retries."
+            exit 1
           fi
 
       - name: Confirm LinkedIn evidence change

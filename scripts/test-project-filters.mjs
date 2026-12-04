@@ -6,6 +6,8 @@ const validationWorkflow=await readFile(".github/workflows/portfolio-validation.
 const legacyApp=await readFile("app.js","utf8");
 const legacyStyles=await readFile("src/styles.css","utf8");
 const catalogue=JSON.parse(await readFile("data/projects.json","utf8")).projects;
+if (!/fetch-depth:\s*0/.test(syncWorkflow)) throw new Error("Portfolio sync must fetch full Git history before rebasing.");
+if (!/for attempt in 1 2 3/.test(syncWorkflow) || !/git fetch origin main/.test(syncWorkflow) || !/git rebase origin\/main/.test(syncWorkflow) || !/git push origin HEAD:main/.test(syncWorkflow) || !/git rebase --abort/.test(syncWorkflow)) throw new Error("Portfolio sync must rebase safely and retry rejected pushes without overwriting remote work.");
 const previewLine=syncWorkflow.match(/PREVIEW_PROJECT_SLUG:\s*([^\r\n]+)/)?.[1]||"";
 const previewSlugs=previewLine.split(",").map(value=>value.trim()).filter(Boolean);
 if(catalogue.length!==8)throw new Error("The public portfolio catalogue must retain exactly eight products.");
