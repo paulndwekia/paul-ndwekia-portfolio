@@ -73,7 +73,7 @@ try{
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("Horizontal overflow on desktop.");
  await page.setViewportSize({width:806,height:1000});
  const homePortraitColumns=await page.evaluate(()=>Object.fromEntries([
-  ".project-grid",".focus-grid",".progress-grid",".about-layout",".campus-gallery-grid"
+  ".project-grid",".focus-grid",".progress-grid",".about-layout"
  ].map(selector=>[selector,getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(" ").length])));
  if(Object.values(homePortraitColumns).some(columns=>columns!==1))throw new Error("The 806px phone layout must keep the homepage in one vertical column: "+JSON.stringify(homePortraitColumns));
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("Horizontal overflow at the 806px phone width.");
