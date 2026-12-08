@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Check out portfolio
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -36,9 +38,12 @@ jobs:
         run: |
           node --check app.js
           node --check scripts/sync.mjs
+          node --check scripts/github-progress.mjs
+          node --check scripts/test-github-progress.mjs
           node --check scripts/capture-previews.mjs
           node --check scripts/register-linkedin-publication.mjs
           node -e "for (const file of ['data/projects.json','data/linkedin-evidence.json','data/github-progress.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
+          npm run test:github-progress
 
       - name: Register LinkedIn publication evidence
         if: github.event_name == 'issues' && (startsWith(github.event.issue.title, 'LinkedIn publication:') || startsWith(github.event.issue.title, 'Withdraw LinkedIn evidence:'))
@@ -88,7 +93,23 @@ jobs:
             echo "No portfolio data changes."
           else
             git commit -m "chore: refresh portfolio progress and publication evidence"
-            git push
+            # A concurrent reviewed merge can advance main while screenshots are being captured.
+            # Rebase this generated-data commit on the latest main; never force-push or discard data.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "::error::Portfolio data commit conflicts with the latest main; manual review is required."
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt ${attempt}/3 was rejected because main advanced; retrying."
+              sleep $((attempt * 5))
+            done
+            echo "::error::Could not publish portfolio data after three safe retries."
+            exit 1
           fi
 
       - name: Confirm LinkedIn evidence change

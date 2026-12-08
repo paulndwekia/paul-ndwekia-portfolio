@@ -170,7 +170,7 @@ function CampusGallery(){
       <Reveal><p className="section-intro">The place behind a lot of the work. These are photographs from the campus itself.</p></Reveal>
     </div>
     <div className="campus-gallery-grid">{photos.map(photo=><figure className="campus-gallery-item" key={photo.title}>
-      <div className="campus-gallery-image" role="img" aria-label={photo.alt} style={{backgroundImage:"url(/assets/campus-gallery.webp)",backgroundPosition:photo.position||"0% 100%"}}/>
+      <div className="campus-gallery-image" role="img" aria-label={photo.alt} style={{backgroundImage:"url(/assets/campus-gallery.avif)",backgroundPosition:photo.position||"0% 100%"}}/>
       <figcaption><strong>{photo.title}</strong><span>{photo.place}</span></figcaption>
     </figure>)}</div>
   </section>;
