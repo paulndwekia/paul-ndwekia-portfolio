@@ -37,6 +37,7 @@ jobs:
         run: |
           node -e "for (const file of ['data/projects.json','data/linkedin-evidence.json','data/github-progress.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
           npm install --no-audit --no-fund
+          npm run test:github-progress
           npm run build
           node scripts/test-public-assets.mjs
 
