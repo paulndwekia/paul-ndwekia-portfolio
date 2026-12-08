@@ -27,8 +27,11 @@ assert.deepEqual(selected.map((repository) => repository.name), names);
 assert.equal(selected.length, 8);
 assert.ok(!selected.some((repository) => repository.name === "unrelated-public-repository"));
 
+const missingProjectRepositories = shuffledPublicRepositories.filter(
+  (repository) => repository.name.toLowerCase() !== names[0].toLowerCase()
+);
 assert.throws(
-  () => selectCatalogueRepositories(projects, shuffledPublicRepositories.slice(1)),
+  () => selectCatalogueRepositories(projects, missingProjectRepositories),
   /Catalogue repositories missing from GitHub lookup/
 );
 
