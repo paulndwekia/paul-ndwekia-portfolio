@@ -8,7 +8,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test:portfolio": "node scripts/test-project-filters.mjs"
+    "test:portfolio": "node scripts/test-project-filters.mjs",
+    "test:github-progress": "node scripts/test-github-progress.mjs"
   },
   "dependencies": {
     "gsap": "^3.13.0",
